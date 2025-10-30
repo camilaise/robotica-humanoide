@@ -1,0 +1,560 @@
+<!doctype html>
+<!-- robotica_humanoide_final.html
+     Sitio: Robótica Humanoide — Fondo espacial tecnológico animado + menú único superior.
+     Guardar como robotica_humanoide_final.html y abrir en el navegador.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Robótica Humanoide — Guía completa</title>
+  <meta name="description" content="Guía extensa sobre robótica humanoide: inicio, historia, técnica, pioneros, proyectos y guías." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1:#020416;
+      --bg-2:#071426;
+      --card: rgba(255,255,255,0.03);
+      --accent:#4ee3ff;
+      --muted:#9fb6c9;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color-scheme: dark;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background: radial-gradient(1200px 500px at 10% 10%, rgba(78,227,255,0.03), transparent 5%),
+                  linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color:#e7f9ff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-y:scroll;
+      line-height:1.45;
+    }
+
+    /* Partículas (canvas) detrás de todo */
+    #spaceCanvas{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;mix-blend-mode:screen}
+
+    /* Top menu */
+    header{
+      position:fixed;top:0;left:0;right:0;height:68px;z-index:40;
+      display:flex;align-items:center;gap:18px;padding:10px 28px;
+      background:linear-gradient(180deg, rgba(2,6,16,0.65), rgba(2,6,16,0.35));
+      border-bottom:1px solid rgba(255,255,255,0.02);
+      backdrop-filter: blur(8px);
+    }
+    .logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+    .logo .badge{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#6fb8ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:#012}
+    .logo .title{font-weight:800;letter-spacing:-0.4px}
+    nav{margin-left:auto;display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;transition:all .16s}
+    nav a:hover{color:#012;background:linear-gradient(90deg,var(--accent),#6fb8ff);box-shadow:0 6px 20px rgba(78,227,255,0.06);transform:translateY(-2px)}
+    .btn-cta{background:linear-gradient(90deg,var(--accent),#6fb8ff);color:#012;padding:10px 14px;border-radius:12px;font-weight:800;box-shadow:0 8px 28px rgba(78,227,255,0.06)}
+    .container{max-width:1200px;margin:96px auto 60px;padding:0 20px;position:relative;z-index:20}
+
+    /* Main layout */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-radius:var(--radius); padding:20px; border:1px solid rgba(255,255,255,0.03); box-shadow: 0 8px 40px rgba(2,6,16,0.6)}
+    h1,h2,h3{margin:0 0 8px 0;color:#eaffff}
+    p{color:var(--muted);margin:8px 0}
+    .hero{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
+    @media(max-width:980px){.hero{grid-template-columns:1fr}}
+    .intro h1{font-size:28px}
+    .features{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .pill{background:rgba(255,255,255,0.02);padding:8px 10px;border-radius:999px;color:var(--muted);font-weight:700}
+
+    /* Sections */
+    .section{margin-top:18px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+    ul{color:var(--muted);margin-left:18px}
+    ol{color:var(--muted);margin-left:18px}
+    .timeline{border-left:3px solid rgba(255,255,255,0.03);padding-left:12px;margin-top:8px}
+    .timeline li{margin-bottom:12px}
+
+    /* Gallery */
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    @media(max-width:900px){.gallery{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:560px){.gallery{grid-template-columns:1fr}}
+    .gallery img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+
+    /* Video grid */
+    .videos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    @media(max-width:700px){.videos{grid-template-columns:1fr}}
+
+    /* Footer */
+    footer{margin-top:28px;padding:20px;text-align:center;color:var(--muted)}
+    a.external{color:var(--accent);text-decoration:none}
+    .cite{font-size:13px;color:#9fb5c9;margin-top:8px}
+
+    /* Smooth scroll offset */
+    :target{scroll-margin-top:88px}
+
+    /* small responsive tweaks */
+    .card-compact{padding:12px}
+    .sidebar-link{display:block;color:var(--muted);padding:8px 0;text-decoration:none}
+  </style>
+</head>
+<body>
+  <!-- Canvas para partículas/estrellas -->
+  <canvas id="spaceCanvas"></canvas>
+
+  <header>
+    <div class="logo" onclick="location.href='#inicio'">
+      <div class="badge">RH</div>
+      <div>
+        <div class="title">Robótica Humanoide</div>
+        <div style="font-size:12px;color:var(--muted)">Guía técnica y práctica</div>
+      </div>
+    </div>
+
+    <!-- Menú único -->
+    <nav role="navigation" aria-label="Menú principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#historia">Historia</a>
+      <a href="#tecnica">Técnica</a>
+      <a href="#pioneros">Pioneros</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#guias">Guías</a>
+      <a class="btn-cta" href="#recursos">Recursos</a>
+    </nav>
+  </header>
+
+  <main class="container" id="top">
+    <!-- HERO / INICIO -->
+    <section id="inicio" class="card hero" aria-labelledby="h-inicio">
+      <div class="intro">
+        <h1 id="h-inicio">Robótica Humanoide</h1>
+        <p>Explora la historia, la técnica, los pioneros y proyectos actuales en robótica humanoide. Esta página está pensada para estudiantes, makers e investigadores que desean una referencia completa y práctica.</p>
+
+        <div class="features" role="list">
+          <div class="pill">Movilidad</div>
+          <div class="pill">Percepción</div>
+          <div class="pill">Control</div>
+          <div class="pill">IA</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <a class="btn-cta" href="#tecnica">Ver sección técnica</a>
+          <a style="margin-left:10px;color:var(--muted);font-weight:700" href="#guias">Ver guías →</a>
+        </div>
+
+        <div class="section">
+          <h3>Resumen rápido</h3>
+          <p>Un robot humanoide integra sensores, actuadores y algoritmos (ROS, control en tiempo real, aprendizaje automático). Sus principales retos son: equilibrio, eficiencia energética, percepción robusta y seguridad en interacción humana.</p>
+        </div>
+
+        <div class="section">
+          <h3>Aplicaciones destacadas</h3>
+          <ul>
+            <li><strong>Asistencia y salud:</strong> soporte a personas mayores, movilización, rehabilitación.</li>
+            <li><strong>Investigación:</strong> plataformas experimentales para control y aprendizaje.</li>
+            <li><strong>Industria y logística:</strong> manipulación en entornos diseñados para humanos.</li>
+            <li><strong>Educación y divulgación:</strong> enseñanza de robótica y programación.</li>
+          </ul>
+        </div>
+      </div>
+
+      <aside class="card card-compact" style="height:max-content">
+        <h3>Destacado</h3>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLCv6HmQd17W074HV6ZmjB7snO2m-73ziusQ&s" alt="ASIMO" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-top:8px">
+        <p class="cite">ASIMO — Honda (imagen Wikimedia Commons)</p>
+        <div style="margin-top:10px">
+          <a class="sidebar-link" href="https://www.honda.co.jp/ASIMO/" target="_blank" rel="noopener">Honda — ASIMO (sitio oficial)</a>
+          <a class="sidebar-link" href="https://www.bostondynamics.com/" target="_blank" rel="noopener">Boston Dynamics</a>
+          <a class="sidebar-link" href="https://www.nasa.gov/" target="_blank" rel="noopener">NASA — robótica</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- HISTORIA -->
+    <section id="historia" class="card section" aria-labelledby="h-historia">
+      <h2 id="h-historia">Historia — cronología y hitos</h2>
+      <p>La evolución de la robótica humanoide mezcla siglos de autómatas con avances del control, la energía y la computación. Aquí tienes una cronología detallada.</p>
+
+      <ul class="timeline">
+        <li><strong>Antigüedad y Edad Media:</strong> autómatas mecánicos, relojes y muñecos mecánicos (Herón, artesanos europeos y asiáticos).</li>
+        <li><strong>S. XVII–XIX:</strong> perfeccionamiento de mecanismos y relojería, permitiendo movimientos más complejos.</li>
+        <li><strong>Siglo XX:</strong> nacimiento de la cibernética y primeros manipuladores industriales.</li>
+        <li><strong>1970–1990:</strong> primeros experimentos de marcha bípeda y control de equilibrio; nacimiento de la comunidad de investigación en robótica.</li>
+        <li><strong>1990–2010:</strong> ASIMO (Honda), HRP (AIST), PR2 (Willow Garage) y otros que integraron percepción y control.</li>
+        <li><strong>2010–2020:</strong> integración de aprendizaje profundo, sensores 3D y robótica dinámica (Boston Dynamics, Atlas).</li>
+        <li><strong>2020–presente:</strong> robots sociales (Pepper, Sophia), avances en aprendizaje por refuerzo para locomoción y mayor uso en servicios.</li>
+      </ul>
+
+      <div class="section">
+        <h3>Cambios técnicos clave</h3>
+        <ul>
+          <li>Microcontroladores y RTOS: control de alta frecuencia y seguridad.</li>
+          <li>Sensores 3D: RGB-D y LIDAR para navegación robusta.</li>
+          <li>Actuadores modernos: servos y motores brushless con control de torque.</li>
+          <li>IA y aprendizaje: visión, diálogo y RL para tareas complejas.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Impacto social</h3>
+        <p class="cite">Debate sobre empleo, privacidad y ética — crucial en el desarrollo y despliegue de humanoides.</p>
+      </div>
+    </section>
+
+    <!-- TECNICA -->
+    <section id="tecnica" class="card section" aria-labelledby="h-tecnica">
+      <h2 id="h-tecnica">Técnica — hardware, software y control</h2>
+
+      <div class="two-col">
+        <div>
+          <h3>Arquitectura física</h3>
+          <p>El diseño incluye chasis, articulaciones, actuadores, sensores y baterías. La modularidad facilita mantenimiento y actualización.</p>
+          <ul>
+            <li><strong>Estructura:</strong> aluminio, aleaciones ligeras y fibra de carbono.</li>
+            <li><strong>Actuadores:</strong> servomotores con encoder y control de torque; en robots dinámicos se emplean actuadores hidráulicos o drives brushless de alta potencia.</li>
+            <li><strong>Transmisiones:</strong> reductores planetarios, trenes de correa y sistemas tipo tendón para manos más ligeras.</li>
+            <li><strong>Fuente de energía:</strong> baterías Li-ion/ LiPo, gestión térmica y balance entre autonomía y peso.</li>
+          </ul>
+
+          <h3>Percepción</h3>
+          <ul>
+            <li>Cámaras monocromo / color, cámaras RGB-D (p.ej. Intel RealSense).</li>
+            <li>LIDAR para mapeo 2D/3D y navegación.</li>
+            <li>IMU para estimación de actitud y balance.</li>
+            <li>Sensores táctiles y sensores de fuerza en manos y pies.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Control y planificación</h3>
+          <p>Combinación de controladores en tiempo real, planificación de trayectorias y control predictivo. Técnicas comunes:</p>
+          <ul>
+            <li>PID y control por torque</li>
+            <li>Control predictivo (MPC) para tareas con restricciones</li>
+            <li>Optimización de movimiento (trajectory optimization)</li>
+            <li>Planificadores de camino (RRT, PRM) y planificación en espacio de configuración</li>
+          </ul>
+
+          <h3>Software y ecosistema</h3>
+          <ul>
+            <li><strong>ROS / ROS 2:</strong> nodos, mensajes, servicios y herramientas para integración.</li>
+            <li><strong>Simuladores:</strong> Gazebo, Webots, MuJoCo, PyBullet.</li>
+            <li><strong>Frameworks ML:</strong> TensorFlow, PyTorch para percepción y RL.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Ejemplo de bucle de control (explicación)</h3>
+        <p>En cada ciclo de control (p. ej. 250–1000 Hz para articulaciones): leer sensores → estimar estado → generar referencias → controlador de bajo nivel → actuador.</p>
+        <div class="code-block" style="background:#02121a;padding:12px;border-radius:10px;margin-top:8px;color:#cfeefc;font-family:monospace">
+          // Pseudocódigo resumido<br/>
+          while(true){<br/>
+          &nbsp;&nbsp;readIMU(); readEncoders();<br/>
+          &nbsp;&nbsp;state = estimateState();<br/>
+          &nbsp;&nbsp;desired = planner(state, goal);<br/>
+          &nbsp;&nbsp;torques = controller(desired, state);<br/>
+          &nbsp;&nbsp;sendToActuators(torques);<br/>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- PIONEROS -->
+    <section id="pioneros" class="card section" aria-labelledby="h-pioneros">
+      <h2 id="h-pioneros">Pioneros — personas, laboratorios y contribuciones</h2>
+
+      <p>La robótica humanoide ha sido impulsada por investigadores y laboratorios en todo el mundo. Aquí tienes perfiles y sus aportes.</p>
+
+      <div class="two-col">
+        <div>
+          <h3>Hiroshi Ishiguro</h3>
+          <p>Reconocido por sus androides hiperrealistas; investiga interacción social humano-robot y la percepción de “lo humano” en robots.</p>
+
+          <h3>Marc Raibert</h3>
+          <p>Fundador de Boston Dynamics; pionero en robots dinámicos y balance, aplicando teoría de control avanzado para locomoción ágil.</p>
+
+          <h3>Rodney Brooks</h3>
+          <p>Contribuciones a la arquitectura de control basado en comportamientos y a la robótica móvil moderna (MIT y Rethink Robotics).</p>
+        </div>
+
+        <div>
+          <h3>Instituciones clave</h3>
+          <ul>
+            <li>AIST (Japón) — HRP series</li>
+            <li>Honda Research — ASIMO</li>
+            <li>Boston Dynamics — robots dinámicos</li>
+            <li>MIT CSAIL — investigación fundamental en percepción y control</li>
+            <li>Fraunhofer — aplicaciones industriales</li>
+          </ul>
+
+          <h3>Contribuciones técnicas</h3>
+          <ul>
+            <li>Modelado dinámico y control predictivo</li>
+            <li>Integración de sensores 3D y SLAM</li>
+            <li>Desarrollo de manos táctiles y agarres adaptativos</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section id="proyectos" class="card section" aria-labelledby="h-proyectos">
+      <h2 id="h-proyectos">Proyectos notables — análisis y recursos</h2>
+
+      <div class="section">
+        <h3>ASIMO (Honda)</h3>
+        <p>ASIMO demostró caminata estable, interacción humana y navegación en interiores. Fue un proyecto emblemático de integración de sensores, control y diseño mecánico.</p>
+        <p class="cite">Más info: <a class="external" href="https://www.honda.co.jp/ASIMO/" target="_blank" rel="noopener">Honda — ASIMO</a></p>
+      </div>
+
+      <div class="section">
+        <h3>Atlas (Boston Dynamics)</h3>
+        <p>Atlas es referencia en movilidad dinámica: saltos, recuperación y maniobras complejas. Uso intensivo de planificación dinámica y actuadores de respuesta rápida.</p>
+        <p class="cite">Más info: <a class="external" href="https://www.bostondynamics.com/" target="_blank" rel="noopener">Boston Dynamics</a></p>
+      </div>
+
+      <div class="section">
+        <h3>HRP Series (AIST)</h3>
+        <p>Serie de humanoides desarrollados en Japón con foco en interacción humana y seguridad en entornos laborales.</p>
+      </div>
+
+      <div class="section">
+        <h3>Robots sociales (Pepper, Sophia)</h3>
+        <p>Robots más orientados a interacción conversacional y social, usados en servicios y demostraciones.</p>
+      </div>
+
+      <div class="section">
+        <h3>Comparativa técnica</h3>
+        <ul>
+          <li><strong>Movilidad dinámica:</strong> Atlas > HRP > ASIMO</li>
+          <li><strong>Interacción social:</strong> Sophia / Pepper > ASIMO</li>
+          <li><strong>Uso industrial:</strong> humanoides aún complementan, no sustituyen, manipuladores industriales.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Videos recomendados </h3>
+        <p class="cite">robotica humanoide</p>
+        <div class="videos">
+          <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)">
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/wi8pIBzr1UE?si=oQpq3ZtvlNHLAt7o" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <div style="border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)">
+           <iframe width="560" height="315" src="https://www.youtube.com/embed/s5CxqRWaThw?si=jDXE6QDvl9LaApUU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIAS -->
+    <section id="guias" class="card section" aria-labelledby="h-guias">
+      <h2 id="h-guias">Guías — desde principiante hasta avanzado</h2>
+
+      <div class="two-col">
+        <div>
+          <h3>Instalación básica — ROS + Gazebo</h3>
+          <ol>
+            <li>Instala Ubuntu 20.04 LTS (recomendado para ROS Noetic) o 22.04 para ROS 2 Humble.</li>
+            <li>Instala ROS siguiendo la guía oficial: <a class="external" href="https://docs.ros.org/" target="_blank" rel="noopener">docs.ros.org</a>.</li>
+            <li>Instala Gazebo o el simulador que prefieras y prueba modelos URDF básicos.</li>
+            <li>Prueba un robot simple y aprende a publicar/suscribirte a tópicos (topics).</li>
+          </ol>
+
+          <h3>Simulación y aprendizaje</h3>
+          <p>Usa MuJoCo o PyBullet para RL y validación de control dinámico. Entrena políticas en simulación antes de transferir al hardware real (sim2real).</p>
+        </div>
+
+        <div>
+          <h3>Control avanzado</h3>
+          <ul>
+            <li>Implementa control por torque para movimientos suaves y seguros.</li>
+            <li>Usa control predictivo para manejar incertidumbre del entorno.</li>
+            <li>Integra límites de seguridad y watchdogs en el controlador.</li>
+          </ul>
+
+          <h3>Pruebas y seguridad</h3>
+          <ul>
+            <li>Siempre prueba en simulador antes de ejecutar en hardware.</li>
+            <li>Integra parada de emergencia hardware (E-Stop).</li>
+            <li>Usa topes y límites de software para evitar movimientos peligrosos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Plantillas y ejemplos útiles</h3>
+        <p>Si quieres, te puedo generar ahora: URDF completo de un humanoide simple, archivos launch para ROS y ejemplos de control (PID y control por torque) listos para ejecutar.</p>
+      </div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section id="recursos" class="card section" aria-labelledby="h-recursos">
+      <h2 id="h-recursos">Recursos, cursos y bibliografía</h2>
+
+      <div class="two-col">
+        <div>
+          <h3>Cursos y MOOCs</h3>
+          <ul>
+            <li>Robotics Specialization (Coursera)</li>
+            <li>ROS Tutorials (ROS Wiki)</li>
+            <li>Reinforcement Learning courses (DeepMind / UCL)</li>
+          </ul>
+
+          <h3>Libros recomendados</h3>
+          <ul>
+            <li>"Modern Robotics" — Lynch & Park</li>
+            <li>"Probabilistic Robotics" — Thrun, Burgard, Fox</li>
+            <li>"Robotics: Modelling, Planning and Control" — Siciliano et al.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Repositorios y documentación</h3>
+          <ul>
+            <li><a class="external" href="https://www.ros.org/" target="_blank" rel="noopener">ROS — sitio oficial</a></li>
+            <li><a class="external" href="https://gazebosim.org/" target="_blank" rel="noopener">Gazebo — simulador</a></li>
+            <li><a class="external" href="https://github.com/search?q=humanoid+urdf" target="_blank" rel="noopener">GitHub — búsqueda URDF humanoide</a></li>
+          </ul>
+
+          <h3>Conferencias</h3>
+          <ul>
+            <li>ICRA (IEEE International Conference on Robotics and Automation)</li>
+            <li>IROS (IEEE/RSJ International Conference on Intelligent Robots and Systems)</li>
+            <li>RSS (Robotics: Science and Systems)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Enlaces oficiales</h3>
+        <ul>
+          <li><a class="external" href="https://www.nasa.gov/" target="_blank" rel="noopener">NASA</a></li>
+          <li><a class="external" href="https://www.bostondynamics.com/" target="_blank" rel="noopener">Boston Dynamics</a></li>
+          <li><a class="external" href="https://www.honda.co.jp/ASIMO/" target="_blank" rel="noopener">Honda ASIMO</a></li>
+          <li><a class="external" href="https://www.ieee.org/" target="_blank" rel="noopener">IEEE</a></li>
+          <li><a class="external" href="https://www.csail.mit.edu/" target="_blank" rel="noopener">MIT CSAIL</a></li>
+        </ul>
+      </div>
+    </section>
+	<!-- AGREGA ESTA NUEVA SECCIÓN ANTES DEL <footer> EN TU ARCHIVO -->
+    <!-- GALERÍA DE IMÁGENES -->
+    <section id="galeria" class="card section" aria-labelledby="h-galeria">
+      <h2 id="h-galeria">Galería de Imágenes — Robots Humanoides</h2>
+      <p>Una colección visual de algunos de los robots humanoides más importantes, mostrando su evolución y diversidad técnica.</p>
+
+      <div class="gallery">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2W6bgMSymGJep5xot-W0CQUoj5bv_RJbyGA&s" alt="ASIMO de Honda">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjFGz0QMftYoEgkIX1TG8bRzoybcC46o5aYA&s" alt="Atlas de Boston Dynamics">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTp7DUD3soygKBWhC_C3bi9u9w45o4eV-jBzQ&s" alt="Pepper robot social">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0SmyHlOZFBF1dVkrDtMauArSZ7cfjHh-cEw&s" alt="HRP-4C robot japonés">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQddKF7X-I_aE2xkxG0iX1MGI5ZUu4UdaHtfw&s" alt="Sophia de Hanson Robotics">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHwwFaZfpN5_U5-I_XRD9sfzJ9t_G7vKqVTA&s" alt="Tesla Optimus">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSV46GnDHm4BV2MtFBDOc7r0_F9j-r7efiwHg&s" alt="Robonaut 2 (NASA)">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaV6lTtfYkWQAEeQpn4pyoQmC43_JhtHTeeA&s" alt="NAO robot educativo">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBdqOctl-sNnJFPV_28MGJ7OHYL1R9dvTCwA&s" alt="Digit de Agility Robotics">
+      </div>
+
+      <p class="cite">Créditos de imágenes: Wikimedia Commons, NASA, Honda, Boston Dynamics, Hanson Robotics, Agility Robotics.</p>
+    </section>
+
+
+    <footer class="card section">
+      <p>Creado por camilsa isel ❤️ —:</p>
+      <ul>
+	  
+    </footer>
+  </main>
+
+  <!-- Scripts: partículas + navegación suave -->
+  <script>
+    // Partículas / estrellas sutiles - canvas
+    (function(){
+      const canvas = document.getElementById('spaceCanvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+      const stars = [];
+      const STAR_COUNT = Math.max(80, Math.floor((w*h)/50000));
+
+      function rand(min,max){return Math.random()*(max-min)+min}
+      function initStars(){
+        stars.length = 0;
+        for(let i=0;i<STAR_COUNT;i++){
+          stars.push({
+            x: Math.random()*w,
+            y: Math.random()*h,
+            r: Math.random()*1.6+0.2,
+            vx: (Math.random()-0.5)*0.15,
+            vy: (Math.random()-0.5)*0.15,
+            glow: Math.random()*0.7+0.3,
+            hue: rand(190,220)
+          });
+        }
+      }
+
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        // gradient background subtle lines
+        const g = ctx.createLinearGradient(0,0,w,h);
+        g.addColorStop(0,'rgba(6,18,32,0.2)');
+        g.addColorStop(1,'rgba(3,8,18,0.45)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,w,h);
+
+        // draw stars
+        for(const s of stars){
+          ctx.beginPath();
+          const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r*8);
+          glow.addColorStop(0, 'rgba(78,227,255,'+(0.12*s.glow)+')');
+          glow.addColorStop(0.4, 'rgba(78,227,255,'+(0.06*s.glow)+')');
+          glow.addColorStop(1, 'rgba(78,227,255,0)');
+          ctx.fillStyle = glow;
+          ctx.arc(s.x, s.y, s.r*8, 0, Math.PI*2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(220,255,255,'+(0.9*s.glow)+')';
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+
+      function step(){
+        for(const s of stars){
+          s.x += s.vx;
+          s.y += s.vy;
+          if(s.x < -20) s.x = w+20;
+          if(s.x > w+20) s.x = -20;
+          if(s.y < -20) s.y = h+20;
+          if(s.y > h+20) s.y = -20;
+        }
+        draw();
+        requestAnimationFrame(step);
+      }
+
+      addEventListener('resize', ()=>{
+        w = canvas.width = innerWidth;
+        h = canvas.height = innerHeight;
+        initStars();
+      });
+
+      initStars();
+      step();
+    })();
+
+    // Smooth scroll for internal menu links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+
+    // Keyboard shortcut: press 'g' to go to Guías
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'g' || e.key === 'G'){ location.href = '#guias'; }
+    });
+  </script>
+</body>
+</html>
